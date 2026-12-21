@@ -1,16 +1,28 @@
-const path = require('path');
-const HtmlWebpackPlugin = require('html-webpack-plugin');
-const CopyWebpackPlugin = require('copy-webpack-plugin');
+import path from 'path';
+import HtmlWebpackPlugin from 'html-webpack-plugin';
+import CopyWebpackPlugin from 'copy-webpack-plugin';
 
-module.exports = {
+export default {
   // Application entry point
-  entry: './src/index.js',
+  entry: './src/client/index.js',
 
   // Where the generated bundle is saved
   output: {
-    path: path.resolve(__dirname, 'dist'),
+    path: path.resolve(import.meta.dirname, 'dist'),
     filename: 'bundle.js',
     clean: true // Cleans the 'dist' folder before each build
+  },
+
+  module: {
+    rules: [
+      {
+        // Client code allows require/module.exports and imports without extension
+        test: /\.js$/,
+        include: path.resolve(import.meta.dirname, 'src/client'),
+        type: 'javascript/auto',
+        resolve: { fullySpecified: false }
+      }
+    ]
   },
 
   // Generates the HTML from the template and injects the bundle
@@ -24,17 +36,6 @@ module.exports = {
       patterns: [{ from: 'public/assets', to: 'assets' }]
     })
   ],
-
-  // Development server with live reload
-  devServer: {
-    static: {
-      directory: path.join(__dirname, 'dist')
-    },
-    compress: true,
-    port: 3000,
-    open: true, // Opens the browser automatically
-    hot: true
-  },
 
   // Use polling to detect changes (virtualized environments don't emit file events)
   watchOptions: {
